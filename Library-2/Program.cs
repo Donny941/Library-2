@@ -12,7 +12,7 @@ builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<RentRecordService>();
 
-
+builder.Services.AddSession();
 
 builder.Services.AddDbContext<AppDbContext>(
     options => options.UseSqlServer(
@@ -21,6 +21,8 @@ builder.Services.AddDbContext<AppDbContext>(
     );
 
 var app = builder.Build();
+
+app.UseSession();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

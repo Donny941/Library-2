@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Library_2.Models;
 using Library_2.Models.Entity;
 using Library_2.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Library_2.Controllers
@@ -29,9 +30,22 @@ namespace Library_2.Controllers
             _rentService = rentService;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            try
+            {
+
+                List<Book> books = await _bookService.GetAll();
+
+
+                return View(books);
+            }
+            catch (Exception ex)
+            {
+
+                TempData["ErrorMessage"] = "Error loading books: " + ex.Message;
+                return View(new List<Book>());
+            }
         }
         public IActionResult Login()
         {
@@ -41,21 +55,63 @@ namespace Library_2.Controllers
         {
             return View("Register");
         }
+        public IActionResult MyAccount()
+        {
+            return View("MyAccount");
+        }
 
+        [HttpPost]
         public IActionResult SignUp(User user)
         {
+            user.Id = Guid.NewGuid();
+            if (!ModelState.IsValid)
+            {
+                return View("Register", user);
+            }
+
 
             bool result = this._userService.CreateAccount(user);
 
+            if (result)
+            {
+                TempData["SuccessMessage"] = "Registration Complete! Sign-Up.";
+                return RedirectToAction("Login");
+            }
 
-            return View("Login");
+            ModelState.AddModelError("", "Error durign Registration!");
+            return View("Register", user);
         }
 
-
-        public IActionResult Privacy()
+        public IActionResult SignIn(User user)
         {
-            return View();
+            User loggedInUser = this._userService.Login(user);
+
+            if (loggedInUser is not null)
+            {
+                HttpContext.Session.SetString("IsLoggedIn", "true");
+                HttpContext.Session.SetString("Nickname", loggedInUser.Nickname);
+                HttpContext.Session.SetString("IsAdmin", loggedInUser.IsAdmin.ToString().ToLower());
+
+                TempData["SuccessMessage"] = $"Login Success! Welcome {loggedInUser.Nickname}!";
+            }
+
+            return RedirectToAction("Index");
         }
+
+        public IActionResult Logout()
+        {
+
+            HttpContext.Session.Remove("IsLoggedIn");
+
+            HttpContext.Session.Remove("Nickname");
+            HttpContext.Session.Remove("IsAdmin");
+
+            HttpContext.Session.Clear();
+
+
+            return RedirectToAction("Index", "Home");
+        }
+
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

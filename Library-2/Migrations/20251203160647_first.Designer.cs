@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Library_2.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251203154609_sa")]
-    partial class sa
+    [Migration("20251203160647_first")]
+    partial class first
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -99,7 +99,7 @@ namespace Library_2.Migrations
                     b.Property<DateTime>("ReturnedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("UserId")
+                    b.Property<Guid?>("UserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
@@ -163,9 +163,7 @@ namespace Library_2.Migrations
 
                     b.HasOne("Library_2.Models.Entity.User", "User")
                         .WithMany("RentedBook")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
                     b.Navigation("Book");
 

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Runtime.InteropServices;
 
 namespace Library_2.Models.Entity
 {
@@ -18,8 +19,10 @@ namespace Library_2.Models.Entity
         [Required]
         public string Password { get; set; }
 
+        public bool IsAdmin { get; set; }
 
-        public ICollection<RentRecord> RentedBook { get; set; }
+
+        public ICollection<RentRecord>? RentedBook { get; set; }
 
 
 

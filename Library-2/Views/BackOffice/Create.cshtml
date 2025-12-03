@@ -1,5 +1,117 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿
+@model Library_2.Models.Entity.Book
 @{
+    ViewData["Title"] = Model?.Id != Guid.Empty ? "Edit Book" : "Create New Book";
+    bool isEdit = Model?.Id != Guid.Empty;
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="backoffice-title">
+                    @if (isEdit)
+                    {
+                        <text>✏️ Edit Book</text>
+                    }
+                    else
+                    {
+                        <text>➕ Create New Book</text>
+                    }
+                </h1>
+                <a asp-action="Index" class="btn btn-secondary">
+                    ← Back to List
+                </a>
+            </div>
+
+            <div class="card backoffice-card">
+                <div class="card-body">
+                    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+                        @if (isEdit)
+                        {
+                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="CreatedAt" />
+                        }
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="Title" class="form-label backoffice-label">Book Title *</label>
+                                <input asp-for="Title" class="form-control backoffice-input" placeholder="Enter book title" />
+                                <span asp-validation-for="Title" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Author" class="form-label backoffice-label">Author *</label>
+                                <input asp-for="Author" class="form-control backoffice-input" placeholder="Author name" />
+                                <span asp-validation-for="Author" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CategoryId" class="form-label backoffice-label">Category *</label>
+                                <select asp-for="CategoryId" class="form-select backoffice-input" asp-items="ViewBag.Categories">
+                                    <option value="">-- Select Category --</option>
+                                </select>
+                                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ReleaseDate" class="form-label backoffice-label">Release Date *</label>
+                                <input asp-for="ReleaseDate" type="date" class="form-control backoffice-input" />
+                                <span asp-validation-for="ReleaseDate" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="IsAvalable" class="form-label backoffice-label">Availability</label>
+                                <div class="form-check form-switch mt-2">
+                                    <input asp-for="IsAvalable" class="form-check-input" type="checkbox" />
+                                    <label class="form-check-label" asp-for="IsAvalable">
+                                        Book is available
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CoverUrl" class="form-label backoffice-label">Cover Image URL *</label>
+                            <input asp-for="CoverUrl" class="form-control backoffice-input" placeholder="https://example.com/cover.jpg" />
+                            <span asp-validation-for="CoverUrl" class="text-danger small"></span>
+                            <small class="text-muted">Enter a valid URL for the book cover image</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Plot" class="form-label backoffice-label">Plot / Description *</label>
+                            <textarea asp-for="Plot" class="form-control backoffice-input" rows="5" placeholder="Enter book plot or description"></textarea>
+                            <span asp-validation-for="Plot" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn @(isEdit ? "btn-warning" : "btn-create") btn-lg">
+                                @if (isEdit)
+                                {
+                                    <text>✓ Update Book</text>
+                                }
+                                else
+                                {
+                                    <text>✓ Create Book</text>
+                                }
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

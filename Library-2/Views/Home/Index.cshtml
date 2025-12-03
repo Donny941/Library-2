@@ -1,8 +1,85 @@
-﻿@{
+﻿@* Views/Home/Index.cshtml *@
+@model List<Library_2.Models.Entity.Book>
+@{
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="hero-title">
+                    Discover Authors and Their<br />
+                    Contributions Effortlessly
+                </h1>
+                <p class="hero-subtitle">
+                    Welcome to Author's Trace, your go-to platform for exploring authors' contributions to books.
+                    Search for forewords, prefaces, and endorsements with ease.
+                </p>
+                <div class="mt-4">
+                    <a asp-controller="Home" asp-action="Search" class="btn btn-search">
+                        Search Books
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<div class="books-section">
+    <div class="container">
+        <h2 class="text-center mb-5" style="font-weight: 700; color: var(--dark-gray);">Featured Books</h2>
+        <div class="books-container">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var book in Model.Take(5))
+                {
+                    <div class="book-item">
+                        @if (!string.IsNullOrEmpty(book.CoverUrl))
+                        {
+                            <img src="@book.CoverUrl" alt="@book.Title" />
+                        }
+                        else
+                        {
+                            <img src="~/images/no-cover.jpg" alt="@book.Title" />
+                        }
+                        <div class="book-info">
+                            <h5>@book.Title</h5>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center">
+                    <p class="text-muted">No books available at the moment.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+
+
+
+
+@section Scripts {
+    <script>
+       
+        document.querySelectorAll('.book-item').forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+            });
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+}

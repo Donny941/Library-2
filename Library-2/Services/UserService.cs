@@ -15,9 +15,18 @@ namespace Library_2.Services
 
         public bool CreateAccount(User user)
         {
+
+
             this._context.Users.Add(user);
 
             return this.Save();
+        }
+
+        public User Login(User user)
+        {
+            return this._context.Users.FirstOrDefault(
+            u => u.Email == user.Email && u.Password == user.Password
+             );
         }
 
         public bool Save()

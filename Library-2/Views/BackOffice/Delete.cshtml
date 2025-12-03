@@ -1,5 +1,104 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@* Views/Backoffice/Delete.cshtml *@
+@model Library_2.Models.Entity.Book
 @{
+    ViewData["Title"] = "Delete Book";
 }
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="backoffice-title text-danger">🗑️ Delete Book</h1>
+                <a asp-action="Index" class="btn btn-secondary">
+                    ← Back to List
+                </a>
+            </div>
+
+            <div class="card backoffice-card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">⚠️ Confirm Deletion</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <strong>Warning!</strong> You are about to delete this book. This action cannot be undone.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            @if (!string.IsNullOrEmpty(Model.CoverUrl))
+                            {
+                                <img src="@Model.CoverUrl" alt="@Model.Title" class="img-fluid rounded shadow" style="max-height: 300px;" />
+                            }
+                            else
+                            {
+                                <div class="bg-light p-5 rounded">
+                                    <div style="font-size: 5rem;">📖</div>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-8">
+                            <dl class="row">
+                                <dt class="col-sm-4">Title:</dt>
+                                <dd class="col-sm-8"><strong>@Model.Title</strong></dd>
+
+                                <dt class="col-sm-4">Author:</dt>
+                                <dd class="col-sm-8">@Model.Author</dd>
+
+                                <dt class="col-sm-4">Category:</dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.Category != null)
+                                    {
+                                        <span class="badge bg-info">@Model.Category.Name</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No category</span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-4">Release Date:</dt>
+                                <dd class="col-sm-8">@Model.ReleaseDate.ToString("dd MMMM yyyy")</dd>
+
+                                <dt class="col-sm-4">Available:</dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.IsAvalable)
+                                    {
+                                        <span class="badge bg-success">✓ Yes</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">✗ No</span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-4">Plot:</dt>
+                                <dd class="col-sm-8">
+                                    <p class="text-muted">@Model.Plot</p>
+                                </dd>
+
+                                <dt class="col-sm-4">Created At:</dt>
+                                <dd class="col-sm-8">
+                                    <small class="text-muted">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                🗑️ Yes, Delete This Book
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
