@@ -1,5 +1,150 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿
+@model List<Library_2.Models.Entity.Book>
 @{
+    ViewData["Title"] = "Book Library";
 }
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="library-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1>Book Library</h1>
+                <p>Browse and rent books from our extensive collection</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="filter-section">
+        <h5>Search & Filter</h5>
+        <form method="get" asp-action="Index">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control backoffice-input"
+                           placeholder="Search by title or author..." value="@ViewData["CurrentFilter"]">
+                </div>
+                <div class="col-md-3">
+                    <select name="category" class="form-select backoffice-input">
+                        <option value="">All Categories</option>
+                        @if (ViewBag.Categories != null)
+                        {
+                            foreach (var category in ViewBag.Categories)
+                            {
+                                <option value="@category.Id" selected="@(ViewData["CurrentCategory"]?.ToString() == category.Id.ToString())">
+                                    @category.Name
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="availability" class="form-select backoffice-input">
+                        <option value="">All Books</option>
+                        <option value="available" selected="@(ViewData["CurrentAvailability"]?.ToString() == "available")">Available Only</option>
+                        <option value="rented" selected="@(ViewData["CurrentAvailability"]?.ToString() == "rented")">Rented</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-create w-100">
+                        <i class="bi bi-search me-1"></i> Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="book-grid">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var book in Model)
+            {
+                var isAvailable = book.BookRecord == null || !book.BookRecord.Any(r => r.ReturnedAt == DateTime.MinValue);
+
+                <div class="book-card">
+                    <div class="book-cover-container">
+                        @if (!string.IsNullOrEmpty(book.CoverUrl))
+                        {
+                            <img src="@book.CoverUrl" alt="@book.Title" class="book-cover" />
+                        }
+                        else
+                        {
+                            <img src="~/images/no-cover.jpg" alt="@book.Title" class="book-cover" />
+                        }
+                        @if (!isAvailable)
+                        {
+                            <div class="rented-overlay">
+                                <span class="rented-badge">Rented</span>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="book-content">
+                        <h5 class="book-title">@book.Title</h5>
+
+                        @if (!string.IsNullOrEmpty(book.Author))
+                        {
+                            <p class="book-author">
+                                <i class="bi bi-person-fill me-1"></i>@book.Author
+                            </p>
+                        }
+
+                        @if (book.Category != null)
+                        {
+                            <span class="book-category">@book.Category.Name</span>
+                        }
+
+                        @if (!string.IsNullOrEmpty(book.Plot))
+                        {
+                            <p class="book-description">@book.Plot</p>
+                        }
+
+                        <div class="book-status">
+                            @if (isAvailable)
+                            {
+                                <span class="status-badge status-available">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Available
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-rented">
+                                    <i class="bi bi-clock-fill me-1"></i> Rented
+                                </span>
+                            }
+                        </div>
+
+                        <div class="book-actions">
+                            <a asp-action="Details" asp-route-id="@book.Id" class="btn btn-details w-100">
+                                <i class="bi bi-eye-fill me-1"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-book" style="font-size: 4rem; color: #dee2e6;"></i>
+                <p class="text-muted mt-3 fs-5">No books found matching your criteria.</p>
+            </div>
+        }
+    </div>
+</div>

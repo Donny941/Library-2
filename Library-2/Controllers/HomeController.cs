@@ -88,6 +88,7 @@ namespace Library_2.Controllers
 
             if (loggedInUser is not null)
             {
+                HttpContext.Session.SetString("UserId", loggedInUser.Id.ToString());
                 HttpContext.Session.SetString("IsLoggedIn", "true");
                 HttpContext.Session.SetString("Nickname", loggedInUser.Nickname);
                 HttpContext.Session.SetString("IsAdmin", loggedInUser.IsAdmin.ToString().ToLower());
