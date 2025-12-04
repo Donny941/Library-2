@@ -33,7 +33,7 @@ namespace Library_2.Services
 
         public Book Get(Guid Id)
         {
-            // Getting Product
+
 
             return this._context.Books.FirstOrDefault(b => b.Id == Id);
         }
@@ -42,9 +42,14 @@ namespace Library_2.Services
         {
             return this._context.Books.FirstOrDefault(b => b.Title == Title);
         }
+
+
         public async Task<List<Book>> GetAll()
         {
-            return await _context.Books.ToListAsync();
+
+            return await _context.Books
+                .Include(b => b.Category)
+                .ToListAsync();
         }
 
         public async Task<Book> GetById(Guid id)

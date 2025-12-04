@@ -6,7 +6,7 @@ namespace Library_2.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            return View("Index");
         }
         public IActionResult Detail()
         {

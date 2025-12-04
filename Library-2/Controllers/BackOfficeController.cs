@@ -86,7 +86,7 @@ namespace Library_2.Controllers
             var categories = await _categoryService.GetAll();
             ViewBag.Categories = new SelectList(categories, "Id", "Name", book.CategoryId);
 
-            return View(book);
+            return View("Create", book);
         }
 
 
@@ -120,7 +120,7 @@ namespace Library_2.Controllers
             var categoriesReload = await _categoryService.GetAll();
             ViewBag.Categories = new SelectList(categoriesReload, "Id", "Name", book.CategoryId);
 
-            return View(book);
+            return View("Create", book);
         }
 
         public async Task<IActionResult> Delete(Guid id)
